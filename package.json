@@ -1,0 +1,12 @@
+{
+  "name": "gestor-gastos",
+  "version": "1.0.0",
+  "description": "Gestor de economía doméstica para Pi: analiza gastos, investiga empresas y propone ahorros con fuentes (España).",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package", "finanzas-personales", "ahorro", "agent-skills"],
+  "bin": { "gestor-gastos": "./gestor.mjs" },
+  "pi": { "extensions": ["./extensions/gestor.ts"], "skills": ["./skills"], "prompts": ["./prompts/*.md"] },
+  "scripts": { "test": "node --test" },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "typebox": "*" }
+}
