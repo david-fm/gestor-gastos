@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
 import { agrupar, validarPlan, expedientes, validarHallazgo, eur } from "../lib/esquema.mjs";
 import { buscar, limpiarConsulta, ipPublica, aTexto, fragmentos, leer } from "../lib/buscador.mjs";
-import { Memoria } from "../lib/memoria.mjs"; import { componer, componerRespuesta } from "../lib/informe.mjs";
+import { Memoria, sinIdentificadores } from "../lib/memoria.mjs"; import { validarDocumento } from "../lib/documentos.mjs"; import { componer, componerRespuesta } from "../lib/informe.mjs";
 const M = (concepto, euros, categoria) => ({ fecha: "03/11", concepto, importe: Math.round(euros * 100), categoria });
 const g = agrupar([M("RECIBO IBERDROLA 8841", -80, "Vivienda y suministros"), M("IBERDROLA", -20, "Vivienda y suministros"), M("BIZUM A MARTA PEREZ", -30, "Transferencias y Bizum"), M("NOMINA", 900, "Ingresos")]);
 test("agrupa cargos de la misma empresa", () => { assert.equal(g.length, 2); assert.equal(g[0].total, 10000); });
@@ -31,4 +31,17 @@ test("una deuda no lleva cifra de ahorro y la comisión no se queda fuera", () =
   const gs = agrupar([M("COMISION MANTENIMIENTO CUENTA", -20, "Otros"), M("BAR", -90, "Restauración"), M("REPSOL", -120, "Transporte")]); assert.equal(expedientes(gs, validarPlan({}, gs).plan, 1).elegidos[0].tipo, "comision"); });
 test("si los motores habituales no responden, usa los de reserva", async () => { const pedidos = [], s = http.createServer((q, r) => { const m = new URL(q.url, "http://x").searchParams.get("engines"); pedidos.push(m); r.end(JSON.stringify({ results: m ? [1, 2, 3].map((n) => ({ url: `https://a.es/${n}`, title: "t", content: "c" })) : [] })); });
   await new Promise((ok) => s.listen(0, "127.0.0.1", ok)); try { assert.equal((await buscar("precio luz", { searxng: `http://127.0.0.1:${s.address().port}` })).length, 3); assert.deepEqual(pedidos, [null, "yahoo,bing news"]); } finally { s.closeAllConnections(); s.close(); } });
-test("los correos llevan la referencia", () => { const c = componerRespuesta({ mensaje: "Hola", notas: [], rehacer: true, referencia: "https://x.es/#e=abc" }); assert.ok(c.html.includes('href="https://x.es/#e=abc"') && c.text.includes("#e=abc") && /rehaciendo/.test(c.html)); });
+test("los correos llevan la referencia", () => { const c = componerRespuesta({ mensaje: "Hola", notas: [], rehacer: true, referencia: "https://x.es/#e=abc" }); assert.ok(c.html.includes('href="https://x.es/#e=abc"') && c.text.includes("#e=abc") && /preparando el informe/.test(c.html)); });
+const POL = "Seguro de hogar. Prima anual 312,40 €. Capital continente 150.000,00 €. Vence el 14 de marzo de 2027.";
+test("fichas: cifras del documento, sin identificadores y sin duplicar", () => {
+  assert.equal(sinIdentificadores("Póliza 0012345678901 DNI 12345678Z tel 600 123 456 IBAN ES91 2100 0418 4502 0005 1332 capital 150.000,00 € vence 14/03/2027 cuota 1200 €").replace(/\s+/g, " "), "Póliza DNI tel IBAN capital 150.000,00 € vence 14/03/2027 cuota 1200 €");
+  const f = { ambito: "seguro", empresa: "Mapfre", texto: "Hogar, prima 312,40 € al año, continente 150.000 €, vence 14/03/2027.", sustituye: null };
+  assert.deepEqual(validarDocumento({ clase: "poliza", fichas: [f] }, POL, []).errores, []);
+  assert.match(validarDocumento({ clase: "poliza", fichas: [{ ...f, texto: "Prima 299,99 € al año y nada más." }] }, POL, []).errores.join(), /299.99/);
+  assert.equal(validarDocumento({ clase: "poliza", fichas: [{ ...f, texto: "Seguro de hogar. Prima 299,99 € al año." }] }, POL, [], true).fichas[0].texto, "Seguro de hogar.");
+  const viejas = [{ id: 7, doc: "seguro", empresa: "MAPFRE", texto: "Hogar" }];
+  assert.match(validarDocumento({ clase: "poliza", fichas: [f] }, POL, viejas).errores.join(), /sustituye/); assert.equal(validarDocumento({ clase: "poliza", fichas: [{ ...f, sustituye: 7 }] }, POL, viejas).fichas[0].id, 7);
+  assert.equal(validarDocumento({ clase: "poliza", fichas: [{ ...f, sustituye: 0 }] }, POL, viejas).fichas[0].id, null); assert.equal(validarDocumento({ clase: "extracto", fichas: [f] }, POL, []).fichas.length, 0); });
+test("la memoria reparte las fichas por ámbito", () => { const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "m-")), "m.json"), m = new Memoria(f); m.recordar("Somos 4 en casa"); m.fichar({ ambito: "seguro", empresa: "Mapfre", texto: "Hogar, 312,40 € al año" }); m.fichar({ ambito: "luz", empresa: "Endesa", texto: "4,6 kW" });
+  assert.ok(!m.texto("energia").includes("Mapfre") && m.texto("energia").includes("4,6 kW") && m.texto("seguros").includes("Somos 4") && m.texto().includes("Mapfre")); m.fichar({ ambito: "luz", empresa: "Endesa", texto: "3,45 kW" }, 3); assert.equal(new Memoria(f).fichas().length, 2); m.recordar("x".repeat(500), 3); assert.equal(m.notas[2].texto.length, 500); });
+test("varios meses de extracto no inflan el gasto anual", async () => { const { alAno } = await import("../lib/esquema.mjs"); const g = (...c) => ({ total: c.reduce((a, b) => a + b), cargos: c }); assert.equal(alAno(g(10, 10), 1, 2), 120); assert.equal(alAno(g(10), 2, 2), 60); assert.equal(alAno(g(5, 5, 5, 5), 1, 2), 120); assert.equal(alAno(g(5, 5), 1), 120); });

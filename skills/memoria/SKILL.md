@@ -8,6 +8,8 @@ license: MIT
 
 Las notas son la única memoria entre informes. Son pocas, cortas y se leen enteras cada vez.
 
+Las que empiezan por «(documento…)» son fichas sacadas de un documento suyo. Se corrigen y se borran igual que las demás. Al corregir una, reescríbela entera con el cambio.
+
 ## Qué guardar
 Datos duraderos que diga la persona y que sirvan para el próximo análisis:
 - Quién es cada cobrador: «El cargo "Empresas Julián" es el taller donde se financió la reparación».

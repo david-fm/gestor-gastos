@@ -5,6 +5,7 @@ import { Type } from "typebox";
 import { buscar, leer } from "../lib/buscador.mjs";
 import { Memoria } from "../lib/memoria.mjs";
 import { TIPOS } from "../lib/esquema.mjs";
+import { AMBITOS, CLASES } from "../lib/documentos.mjs";
 
 const URL_ = process.env.GESTOR_URL, ETAPA = process.env.GESTOR_ETAPA;
 const uno = (v: string[], description: string) => Type.Union(v.map((x) => Type.Literal(x)) as any, { description });
@@ -67,6 +68,11 @@ export default function (pi: any) {
       fuentes: Type.Array(Type.String(), { description: "URLs que has visto y usas" }),
       ultimo: Type.Boolean({ description: "true si no queda nada más que decir de este expediente" }),
     }), "hallazgo");
+  if (ETAPA === "documento") alta("entregar_documento", "Entregar documento", "Entrega la clase del documento y las fichas que hay que recordar. Si devuelve errores, corrígelos y entrega de nuevo.",
+    Type.Object({ clase: uno(Object.keys(CLASES), "extracto = lista de movimientos de una cuenta o tarjeta; poliza = seguro; informe = estudio, resumen o certificado"),
+      fichas: Type.Array(Type.Object({ ambito: uno(AMBITOS, "De qué trata"), empresa: Type.String({ description: "Compañía o entidad. Nunca una persona" }),
+        texto: Type.String({ description: "Lo que hay que recordar, en frases cortas, máximo 550 caracteres" }),
+        sustituye: nulo(Type.Integer(), "Número de la ficha actual del mismo contrato que esta actualiza. 0 si es otro contrato distinto de la misma empresa. null si no hay ninguna") }), { description: "Una por contrato o servicio. Vacío si es un extracto o no hay nada útil" }) }), "documento");
   if (ETAPA === "cierre") alta("entregar_cierre", "Entregar cierre", "Entrega el resumen, las prioridades y las preguntas del informe.",
     Type.Object({ resumen: Type.String({ description: "2 o 3 frases con lo más importante" }), prioridades: Type.Array(Type.Integer(), { description: "Hasta 3 números de hallazgo, el más útil primero" }), preguntas: Type.Array(Type.String(), { description: "Hasta 3 preguntas cuya respuesta mejoraría el próximo informe" }) }), "cierre");
   if (ETAPA === "respuesta") alta("entregar_respuesta", "Entregar respuesta", "Contesta al usuario. Úsala siempre al terminar.",

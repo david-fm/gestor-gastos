@@ -34,7 +34,7 @@ GESTOR_MODELO=proveedor/modelo node gestor.mjs movimientos.json informe.html
 
 | Pieza | Para qué |
 |---|---|
-| `skills/` | Identificar empresas, energía, deuda y banca, seguros, telefonía y suscripciones, consumo diario, fiscalidad, informe y memoria |
+| `skills/` | Identificar empresas, energía, deuda y banca, seguros, telefonía y suscripciones, consumo diario, fiscalidad, lectura de documentos, informe y memoria |
 | `extensions/gestor.ts` | Herramientas: buscar, leer páginas, recordar, olvidar y entregar resultados |
 | `lib/gestor.mjs` | Reparte el trabajo en expedientes, cada uno en un Pi nuevo con contexto corto |
 | `lib/esquema.mjs` | Comprobaciones que no se dejan al modelo |
@@ -49,11 +49,13 @@ GESTOR_MODELO=proveedor/modelo node gestor.mjs movimientos.json informe.html
 
 `responder()` atiende las respuestas a un informe: actualiza la memoria, contesta y dice si la persona ha pedido rehacerlo.
 
-La memoria es un JSON con un máximo de 60 notas cortas, en `~/.config/gestor-gastos/memoria.json` (`GESTOR_MEMORIA`). Solo contiene lo que la persona cuenta.
+`leerDocumento()` recibe el texto de una factura, contrato, póliza o informe y guarda una ficha corta con precios, coberturas, vencimientos y permanencias. Las cifras tienen que estar en el documento, y se quitan DNI, IBAN, teléfonos y números largos. Un documento nuevo del mismo contrato actualiza su ficha.
+
+La memoria es un JSON en `~/.config/gestor-gastos/memoria.json` (`GESTOR_MEMORIA`), con un máximo de 60 notas cortas y 30 fichas de documentos. Solo contiene lo que la persona cuenta o aporta.
 
 ## Límites
 
-Un extracto no muestra tarifas, consumos ni contratos, así que las propuestas son estimaciones. No es asesoramiento financiero, fiscal ni legal, y no recomienda inversiones. Las fuentes usadas para escribir las skills están en [`referencias/FUENTES.md`](referencias/FUENTES.md).
+Un extracto no muestra tarifas, consumos ni contratos. Sin una factura o póliza que los aporte, las propuestas son estimaciones. No es asesoramiento financiero, fiscal ni legal, y no recomienda inversiones. Las fuentes usadas para escribir las skills están en [`referencias/FUENTES.md`](referencias/FUENTES.md).
 
 ## Licencia
 
