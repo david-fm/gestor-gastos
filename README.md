@@ -47,6 +47,8 @@ GESTOR_MODELO=proveedor/modelo node gestor.mjs movimientos.json informe.html
 - Los Bizum y las transferencias a personas no se investigan, y sus nombres no llegan al buscador.
 - Las páginas de la red local no se pueden leer.
 
+`responder()` atiende las respuestas a un informe: actualiza la memoria, contesta y dice si la persona ha pedido rehacerlo.
+
 La memoria es un JSON con un máximo de 60 notas cortas, en `~/.config/gestor-gastos/memoria.json` (`GESTOR_MEMORIA`). Solo contiene lo que la persona cuenta.
 
 ## Límites

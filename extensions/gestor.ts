@@ -70,5 +70,5 @@ export default function (pi: any) {
   if (ETAPA === "cierre") alta("entregar_cierre", "Entregar cierre", "Entrega el resumen, las prioridades y las preguntas del informe.",
     Type.Object({ resumen: Type.String({ description: "2 o 3 frases con lo más importante" }), prioridades: Type.Array(Type.Integer(), { description: "Hasta 3 números de hallazgo, el más útil primero" }), preguntas: Type.Array(Type.String(), { description: "Hasta 3 preguntas cuya respuesta mejoraría el próximo informe" }) }), "cierre");
   if (ETAPA === "respuesta") alta("entregar_respuesta", "Entregar respuesta", "Contesta al usuario. Úsala siempre al terminar.",
-    Type.Object({ mensaje: Type.String({ description: "Qué has anotado o cambiado y, si preguntó algo, la respuesta. Máximo 5 frases." }) }), "respuesta");
+    Type.Object({ mensaje: Type.String({ description: "Qué has anotado o cambiado y, si preguntó algo, la respuesta. Máximo 5 frases." }), rehacer_informe: Type.Boolean({ description: "true solo si el usuario pide ahora rehacer, repetir o actualizar el informe. false si solo da datos, corrige algo o dice que es para la próxima" }) }), "respuesta");
 }

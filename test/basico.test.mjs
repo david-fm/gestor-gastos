@@ -1,6 +1,6 @@
-import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
 import { agrupar, validarPlan, expedientes, validarHallazgo, eur } from "../lib/esquema.mjs";
-import { limpiarConsulta, ipPublica, aTexto, fragmentos, leer } from "../lib/buscador.mjs";
+import { buscar, limpiarConsulta, ipPublica, aTexto, fragmentos, leer } from "../lib/buscador.mjs";
 import { Memoria } from "../lib/memoria.mjs"; import { componer, componerRespuesta } from "../lib/informe.mjs";
 const M = (concepto, euros, categoria) => ({ fecha: "03/11", concepto, importe: Math.round(euros * 100), categoria });
 const g = agrupar([M("RECIBO IBERDROLA 8841", -80, "Vivienda y suministros"), M("IBERDROLA", -20, "Vivienda y suministros"), M("BIZUM A MARTA PEREZ", -30, "Transferencias y Bizum"), M("NOMINA", 900, "Ingresos")]);
@@ -27,3 +27,8 @@ test("solo cuenta los gastos que cambian", () => { const gs = agrupar([M("NETFLI
 test("clasifica sin dudar agua, comunidad y comisiones; el ahorro no va en el texto", () => { const gs = agrupar([M("CANAL DE ISABEL II", -30, "x"), M("CUOTA COMUNIDAD PROP, C/ X", -20, "x"), M("COMISION MANTENIMIENTO CUENTA", -10, "x"), M("RARO SL", -5, "x")]);
   assert.deepEqual(validarPlan({ gastos: gs.map((x) => ({ id: x.id, tipo: "comunidad", empresa: "" })) }, gs).plan.map((x) => x.tipo), ["agua", "comunidad", "comision", "desconocido"]);
   assert.match(validarHallazgo({ ...H, propuesta: "Cambiando ahorrarías unos 129 € al año" }, exp, vistas).errores.join(), /No escribas/); });
+test("una deuda no lleva cifra de ahorro y la comisión no se queda fuera", () => { assert.equal(validarHallazgo(H, { ...exp, tipo: "hipoteca" }, vistas).h.ahorro, null);
+  const gs = agrupar([M("COMISION MANTENIMIENTO CUENTA", -20, "Otros"), M("BAR", -90, "Restauración"), M("REPSOL", -120, "Transporte")]); assert.equal(expedientes(gs, validarPlan({}, gs).plan, 1).elegidos[0].tipo, "comision"); });
+test("si los motores habituales no responden, usa los de reserva", async () => { const pedidos = [], s = http.createServer((q, r) => { const m = new URL(q.url, "http://x").searchParams.get("engines"); pedidos.push(m); r.end(JSON.stringify({ results: m ? [1, 2, 3].map((n) => ({ url: `https://a.es/${n}`, title: "t", content: "c" })) : [] })); });
+  await new Promise((ok) => s.listen(0, "127.0.0.1", ok)); try { assert.equal((await buscar("precio luz", { searxng: `http://127.0.0.1:${s.address().port}` })).length, 3); assert.deepEqual(pedidos, [null, "yahoo,bing news"]); } finally { s.closeAllConnections(); s.close(); } });
+test("los correos llevan la referencia", () => { const c = componerRespuesta({ mensaje: "Hola", notas: [], rehacer: true, referencia: "https://x.es/#e=abc" }); assert.ok(c.html.includes('href="https://x.es/#e=abc"') && c.text.includes("#e=abc") && /rehaciendo/.test(c.html)); });

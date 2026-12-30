@@ -26,4 +26,9 @@ Datos duraderos que diga la persona y que sirvan para el próximo análisis:
 2. Una nota por hecho, en una frase con sujeto claro, que se entienda sin el informe delante. Pon la fecha si puede caducar.
 3. Usa el informe citado solo para entender a qué se refiere («esa deuda», «el segundo»). Si no queda claro, no guardes: pregunta.
 4. Si pide borrar algo o todo, bórralo.
-5. Termina con `entregar_respuesta`: qué has anotado, en 1 a 3 frases. Si pregunta algo que no puedes saber sin buscar, di que lo mirarás en el próximo informe.
+5. Termina con `entregar_respuesta`: qué has anotado, en 1 a 3 frases. Si pregunta algo que no puedes saber sin buscar, di que puede pedirte rehacer el informe con esa pregunta.
+
+## Rehacer el informe
+- `rehacer_informe` en true solo si lo pide claramente: «rehaz el informe», «actualízalo con esto», «vuelve a mirar la luz». Tarda unos 15 minutos: díselo.
+- Si solo da datos o dice «para la próxima», false. Di que lo has anotado y que puede pedirte rehacerlo.
+- Guarda antes las notas: el informe nuevo las usará.

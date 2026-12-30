@@ -15,9 +15,10 @@ La cuota, y nada más: ni capital pendiente, ni tipo, ni plazo, ni si es fijo o 
 
 ## Hipoteca
 1. Busca el tipo actual: «mejores hipotecas <mes> <año> TIN TAE» y «euríbor <mes> <año>».
-2. Explica qué diferencia de tipo haría interesante cambiar y qué dato falta para saberlo.
-3. Si las notas dan capital, tipo y plazo: cuota = C·r / (1 − (1+r)^−n), con r = tipo anual/12 y n = meses. El coste nuevo es esa cuota al mes. Avisa de tasación y otros gastos.
-4. Orden de un gestor: negociar con el propio banco (novación), después otro banco (subrogación), y solo después una hipoteca nueva.
+2. Compara el tipo actual con la TAE de las ofertas, no con su TIN bonificado: el TIN bajo exige seguros y otros productos. Si la TAE nueva no es claramente menor (al menos 0,5 puntos), valoración «bien»: di que su tipo es bueno y que no compensa cambiar.
+3. Explica qué diferencia de tipo haría interesante cambiar y qué dato falta para saberlo.
+4. Si las notas dan capital, tipo y plazo: cuota = C·r / (1 − (1+r)^−n), con r = tipo anual/12 y n = meses. Compara cuota calculada con cuota calculada, nunca con el cargo del extracto. No uses «cambios» en deudas. Avisa de tasación y otros gastos.
+5. Orden de un gestor: negociar con el propio banco (novación), después otro banco (subrogación), y solo después una hipoteca nueva.
 
 Topes de la Ley 5/2019 para contratos desde el 16-06-2019: amortizar cuesta como máximo el 0,25 % los 3 primeros años o el 0,15 % los 5 primeros en variable; en fijo, el 2 % los 10 primeros años y el 1,5 % después. Nunca más que la pérdida real del banco. Los contratos anteriores tienen otras reglas.
 Mirar siempre el coste de los productos vinculados: seguros, nómina, tarjeta.
